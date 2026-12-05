@@ -17,6 +17,34 @@ Developed with C# and Windows Forms as a Software Engineering course project. Cu
 - Twelve editable Windows Forms Designer screens and DPI-aware action buttons.
 - Local JSON storage, atomic writes, backups and migration of earlier account files.
 
+## How TAMAM works
+
+```mermaid
+flowchart TD
+    Start[Open TAMAM] --> Accounts{Accounts exist?}
+    Accounts -->|No| Setup[Create first administrator]
+    Accounts -->|Yes| Login[Sign in]
+    Setup --> Login
+    Login --> Valid{Valid active account?}
+    Valid -->|No| Login
+    Valid -->|Yes| Password{Password change required?}
+    Password -->|Yes| Change[Choose a new password]
+    Password -->|No| Dashboard[Open authorized workspace]
+    Change --> Dashboard
+    Dashboard --> Action{Choose an action}
+    Action -->|Requests| Requests[Create or update permitted requests]
+    Requests --> Save[Check permissions and save local JSON]
+    Save --> Dashboard
+    Action -->|Reports| Export[Save authorized results as PDF or CSV]
+    Export --> Dashboard
+    Action -->|Preferences| Settings[Change language, theme or password]
+    Settings --> Dashboard
+    Dashboard --> Logout[Sign out]
+    Logout --> Login
+```
+
+Administrators manage all requests and accounts. Users see their own requests; technicians also see assigned requests. See [the architecture and role workflow diagrams](ARCHITECTURE.md) for details.
+
 ## Requirements
 
 - Windows 10/11 x64.
