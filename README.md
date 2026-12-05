@@ -1,100 +1,83 @@
-# Maintenance Request Manager
+# TAMAM | تمام
 
-A desktop application for recording and managing maintenance requests. Residents can submit and follow their requests, while administrators can review, update, assign, and manage the full request list.
+**Maintenance, organized.** A bilingual Windows desktop application for managing maintenance requests, users and technician assignments.
 
-## Project overview
+Developed with C# and Windows Forms as a Software Engineering course project. Current version: **4.3.1**.
 
-The application was developed as a Software Engineering course project using C# and Windows Forms. Its goal is to organize maintenance reports in one simple desktop system instead of relying on informal messages or paper records.
+## Features
 
-### Main capabilities
-
-- Sign in as an administrator or regular user, then log out to switch accounts.
-- Create, view, edit, and delete maintenance requests, with role-based limits.
-- Search requests and filter by status, priority, and category.
-- Track request status, priority, assigned technician, and administrator notes.
-- View dashboard statistics and export the currently displayed requests to CSV.
-- Switch between English and Arabic and between light and dark themes.
-- Save application data and user preferences locally as JSON files.
-
-## Technology and structure
-
-- **Language:** C#
-- **User interface:** Windows Forms
-- **Target framework:** .NET 8 for Windows
-- **Storage:** Local JSON files; no external database or NuGet package is required.
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the application architecture and request workflow diagrams.
-
-```text
-MaintenanceRequestManager.sln
-├── MaintenanceRequestManager/
-│   ├── Forms/       Windows Forms screens
-│   ├── Models/      Users, requests, preferences, and app data
-│   ├── Services/    Authentication, data, settings, and theme logic
-│   └── Program.cs   Application entry point
-├── RUN_PROJECT.bat
-└── BUILD_RELEASE.bat
-```
+- Administrator, technician and user roles with service-level access checks.
+- First-run administrator setup, user management, temporary password resets and recovery keys.
+- Create and edit requests, assign technicians, track status and deadlines, and archive or restore requests.
+- Request discussions, administrative notes and activity history.
+- Search and filter by status, priority, category and dates.
+- PDF reports with the TAMAM logo, the signed-in user's name, issue time, summary counts and page numbers.
+- Export filtered results to CSV. Reports include only records the current account may access.
+- Arabic/English interface, light/dark appearance and a globe icon for language selection.
+- Twelve editable Windows Forms Designer screens and DPI-aware action buttons.
+- Local JSON storage, atomic writes, backups and migration of earlier account files.
 
 ## Requirements
 
-- Windows 10 or Windows 11
-- .NET 8 SDK
-- Visual Studio 2022 with the **.NET desktop development** workload (if using Visual Studio)
+- Windows 10/11 x64.
+- .NET 8 SDK for building from source.
+- Visual Studio 2022 with **.NET desktop development** for visual editing.
 
-## Run the application
+There are no external NuGet packages, API keys, email services or hosted servers to configure.
 
-### Visual Studio
+## Run from source
 
-1. Open `MaintenanceRequestManager.sln`.
-2. Allow Visual Studio to restore project assets.
-3. Select `MaintenanceRequestManager` as the startup project if needed.
-4. Press **F5** or click **Start**.
-
-### Windows command prompt
-
-Double-click `RUN_PROJECT.bat` from the project folder.
-
-### PowerShell
-
-Run these commands from the folder containing `MaintenanceRequestManager.sln`:
+Open `MaintenanceRequestManager.sln`, select **TAMAM** as the startup project and press **F5**. Alternatively, run `RUN_PROJECT.bat` or:
 
 ```powershell
-dotnet restore
-dotnet build
-dotnet run --project .\MaintenanceRequestManager\MaintenanceRequestManager.csproj
+dotnet restore MaintenanceRequestManager.sln
+dotnet build MaintenanceRequestManager.sln
+dotnet run --project MaintenanceRequestManager\MaintenanceRequestManager.csproj
 ```
 
-## Demo accounts
+On a new workspace, create your administrator account in the setup screen. There are **no fixed default credentials**. Keep the recovery key private. Accounts created by an administrator must change their temporary password at first sign-in.
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Administrator | `admin` | `admin123` |
-| Regular user | `user` | `user123` |
+## Open the visual design
 
-These fixed credentials are included only so the coursework demo can be tested immediately. They are visible in the source code and are not secret. Do not reuse them for any other account or service.
+Build the solution once so that the custom controls are available. In **Solution Explorer > TAMAM > Forms**, right-click the main `.cs` file and select **View Designer**, or press **Shift+F7**. Open the form file, not its nested `.Designer.cs` file.
 
-## Data and preferences
+| Screen | Form file |
+| --- | --- |
+| Sign in | `LoginForm.cs` |
+| Overview and requests | `DashboardForm.cs` |
+| User management | `UsersForm.cs` |
+| Add/edit user | `UserEditor.cs` |
+| Create/edit request | `TicketEditor.cs` |
+| Request details and discussion | `TicketDetailsForm.cs` |
+| Reports | `ReportForm.cs` |
+| Activity history | `ActivityForm.cs` |
+| Settings | `PreferencesForm.cs` |
+| Password change/recovery | `PasswordForm.cs` |
+| First administrator setup | `SetupForm.cs` |
+| Recovery key/temporary password | `SecretForm.cs` |
 
-The application creates its files under the current Windows user's local application data folder:
+The Designer displays the actual controls. Account data, choices and counts are loaded at runtime.
 
-- Requests and users: `%LOCALAPPDATA%\MaintenanceRequestManager\data.json`
-- Preferences: `%LOCALAPPDATA%\MaintenanceRequestManager\settings.json`
+## Reports
 
-The files are created automatically when the application runs. Removing them resets the corresponding local data and preferences.
+Choose **Reports > Save PDF** for active requests, or **Save PDF** in the request workspace for the filtered results. Choose a destination in the Save dialog. The report language follows the interface language. PDF pages are landscape A4, rendered at 150 DPI to preserve Arabic shaping and fonts; their text is not searchable/selectable. CSV remains available for structured data.
 
-## Build a release
+## Data and accounts
 
-Double-click `BUILD_RELEASE.bat`, or run:
+Application data is stored outside the repository:
+
+- `%LOCALAPPDATA%\MaintenanceRequestManager\data.json`
+- `%LOCALAPPDATA%\MaintenanceRequestManager\settings.json`
+
+Passwords use PBKDF2-SHA256 with random salts. Recovery keys are hashed and rotated after use or password changes. Five failed attempts temporarily lock an account. Local data files are not encrypted, and this application is a single-machine workspace. Backups and account files should remain private.
+
+## Build and checks
 
 ```powershell
-dotnet publish .\MaintenanceRequestManager\MaintenanceRequestManager.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+dotnet run --project Tamam.Tests\Tamam.Tests.csproj
+dotnet publish MaintenanceRequestManager\MaintenanceRequestManager.csproj -c Release -r win-x64 --self-contained false -o app
 ```
 
-The publish output is written under `MaintenanceRequestManager\bin\Release\net8.0-windows\win-x64\publish`.
+The executable check suite covers 44 cases for authentication, roles, recovery, migration, persistence, backups, workflow, report permissions and PDF structure. See [VALIDATION.md](VALIDATION.md) for tested scope and Windows-only checks. Native Windows rendering and Visual Studio Designer loading require verification on Windows.
 
-## Project notes
-
-This is an educational local desktop project, not a production system. User passwords are currently stored as plain text in the local JSON data file, and the sample credentials are fixed in the source. Do not enter real passwords, personal data, or sensitive information. A production version would require password hashing, stronger authentication, access controls, and a shared database.
-
-See [`MaintenanceRequestManager/CHANGELOG.md`](MaintenanceRequestManager/CHANGELOG.md) for the project update history.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams and [CHANGELOG](MaintenanceRequestManager/CHANGELOG.md) for changes.

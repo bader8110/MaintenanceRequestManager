@@ -10,8 +10,8 @@ public static class ThemeService
     public static Color Text => SettingsService.IsDark ? Color.FromArgb(235, 241, 244) : Color.FromArgb(32, 42, 50);
     public static Color Muted => SettingsService.IsDark ? Color.FromArgb(169, 184, 194) : Color.DimGray;
     public static Color Border => SettingsService.IsDark ? Color.FromArgb(65, 78, 88) : Color.FromArgb(215, 224, 230);
-    public static Color Header => SettingsService.IsDark ? Color.FromArgb(12, 32, 43) : Color.FromArgb(24, 63, 86);
-    public static Color Primary => Color.FromArgb(33, 115, 160);
+    public static Color Header => SettingsService.IsDark ? Color.FromArgb(12, 32, 43) : Color.FromArgb(22, 58, 86);
+    public static Color Primary => Color.FromArgb(23, 138, 135);
     public static Color Success => Color.FromArgb(65, 125, 88);
     public static Color Danger => Color.FromArgb(184, 67, 67);
 

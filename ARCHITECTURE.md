@@ -1,90 +1,51 @@
-# Application Architecture
+# TAMAM application architecture
 
-This diagram summarizes how the Windows Forms screens, application services, data models, and local files work together.
-
-```mermaid
-flowchart TB
-    subgraph UI[Windows Forms UI]
-        Program[Program startup]
-        Login[Login form]
-        Dashboard[Request dashboard]
-        RequestForm[Create or edit request]
-        Details[Request details]
-        Settings[Settings form]
-    end
-
-    subgraph Services[Application services]
-        Auth[AuthService]
-        Data[DataService]
-        Preferences[SettingsService]
-        Theme[ThemeService]
-    end
-
-    subgraph Models[Application models]
-        User[User and role]
-        Ticket[Maintenance ticket]
-        AppData[AppData]
-        UserPrefs[User preferences]
-    end
-
-    subgraph Storage[Local files]
-        DataJson[data.json]
-        SettingsJson[settings.json]
-        Csv[Exported CSV]
-    end
-
-    Program --> Login
-    Login --> Auth
-    Auth --> Data
-    Auth --> User
-    Login -->|Successful login| Dashboard
-    Dashboard --> Data
-    Dashboard -->|New or edit| RequestForm
-    Dashboard -->|Open selected item| Details
-    Dashboard --> Settings
-    RequestForm --> Data
-    Details --> Data
-    Settings --> Preferences
-    Settings --> Theme
-    Dashboard --> Theme
-    Data --> AppData
-    AppData --> User
-    AppData --> Ticket
-    Data -->|Read and write| DataJson
-    Preferences --> UserPrefs
-    Preferences -->|Read and write| SettingsJson
-    Dashboard -->|Export displayed requests| Csv
-```
-
-## Request lifecycle
+TAMAM separates editable Windows Forms, application services and local data. UI controls bind their runtime events after initialization; Designer files do not load user accounts or request records.
 
 ```mermaid
 flowchart TD
-    Start([Start application]) --> SignIn[Sign in]
-    SignIn --> Valid{Credentials valid?}
-    Valid -->|No| SignIn
-    Valid -->|Yes| Dashboard[Open dashboard]
-    Dashboard --> Action{Choose an action}
-    Action -->|Create request| Create[Enter request details]
-    Action -->|Search or filter| Filter[Show matching requests]
-    Action -->|Manage selected request| Manage[View, edit, update, or delete]
-    Action -->|Change preferences| Pref[Choose language or theme]
-    Action -->|Export| Export[Save displayed requests as CSV]
-    Create --> Save[Save changes to local JSON]
-    Manage --> Save
-    Pref --> SavePref[Save preferences to local JSON]
-    Save --> Dashboard
-    SavePref --> Dashboard
-    Filter --> Dashboard
-    Export --> Dashboard
-    Dashboard --> Logout[Log out]
-    Logout --> SignIn
+    Forms[Windows Forms screens] --> Auth[AuthService]
+    Forms --> Data[DataService]
+    Forms --> Settings[SettingsService and ThemeService]
+    Forms --> Reports[PdfReportService]
+    Auth --> Data
+    Reports --> Data
+    Reports --> Writer[PdfDocumentWriter]
+    Writer --> PDF[Branded PDF]
+    Data --> Models[Users, requests and activity models]
+    Data --> JSON[Local JSON and backups]
+    Data --> CSV[Authorized CSV export]
+    Settings --> Prefs[Local preferences]
 ```
 
-## Storage
+## Access and request workflow
 
-- Request and account data are stored in `%LOCALAPPDATA%\MaintenanceRequestManager\data.json`.
-- Language and appearance preferences are stored in `%LOCALAPPDATA%\MaintenanceRequestManager\settings.json`.
-- CSV export writes the currently displayed request list to a file selected by the application.
+```mermaid
+flowchart TD
+    Login[Sign in] --> Ready{Password change required?}
+    Ready -->|Yes| Change[Choose a new password]
+    Change --> Workspace[Authorized workspace]
+    Ready -->|No| Workspace
+    Workspace --> Role{Account role}
+    Role -->|User| Own[Own requests]
+    Role -->|Technician| Assigned[Own and assigned requests]
+    Role -->|Administrator| All[All requests and account management]
+    Own --> New[Submit a new request]
+    All --> Assign[Assign an active technician]
+    New --> Assign
+    Assigned --> Work[Start work]
+    Assign --> Work
+    Work --> Resolve[Resolve request]
+    Resolve --> Close[Administrator closes request]
+```
 
-The application uses local files and sample coursework credentials. It is not designed for production use or sensitive data.
+Users can edit or archive their own new requests. Administrators can restore archived requests. Service checks protect updates and exports independently of button visibility. Request comments and activities preserve context when accounts are disabled or removed.
+
+## Storage and reports
+
+- Accounts, requests and activities: `%LOCALAPPDATA%\MaintenanceRequestManager\data.json`.
+- Appearance and language: `%LOCALAPPDATA%\MaintenanceRequestManager\settings.json`.
+- Data writes use a temporary file and atomic replacement with a previous-state backup.
+- PDF and CSV export re-check the current account's accessible records. They do not include password hashes or recovery keys.
+- PDF output includes the TAMAM logo, issuer name and username, local issuance time with UTC offset, summary counts, request rows and page numbers.
+- Local storage is not encrypted or shared across computers. Recovery uses a saved recovery key or administrator reset; no email/SMS or API service is configured.

@@ -1,17 +1,22 @@
-# Visual Studio
+# Visual Studio and editors
 .vs/
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
-
-# .NET build output
+.idea/
+# Build and test output
 **/bin/
 **/obj/
-
-# Test and coverage output
+app/
+runtime/
 TestResults/
 coverage/
-
-# Local IDE settings
-.idea/
+# Private local data and backups
+.env
+.env.*
+!.env.example
+**/data.json
+**/settings.json
+*.bak
+*.tmp

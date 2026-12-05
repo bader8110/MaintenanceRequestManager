@@ -1,11 +1,13 @@
 @echo off
-title Maintenance Request Manager
-where dotnet >nul 2>nul
+setlocal
+cd /d "%~dp0"
+where dotnet >nul 2>&1
 if errorlevel 1 (
-  echo .NET 8 SDK was not found.
-  echo Install Visual Studio 2022 with the .NET desktop development workload.
-  pause
-  exit /b 1
+ echo Install the .NET 8 SDK or use Start_TAMAM.bat from the release package.
+ pause
+ exit /b 1
 )
-dotnet run --project "%~dp0MaintenanceRequestManager\MaintenanceRequestManager.csproj"
+set "DOTNET_CLI_HOME=%LOCALAPPDATA%\TAMAM-SDK"
+dotnet run --project "MaintenanceRequestManager\MaintenanceRequestManager.csproj"
 if errorlevel 1 pause
+endlocal

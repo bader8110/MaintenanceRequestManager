@@ -1,12 +1,32 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <ApplicationIcon />
-    <RootNamespace>MaintenanceRequestManager</RootNamespace>
-    <AssemblyName>MaintenanceRequestManager</AssemblyName>
-  </PropertyGroup>
+ <PropertyGroup>
+  <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>TAMAM</AssemblyName><RootNamespace>MaintenanceRequestManager</RootNamespace><Version>4.3.1</Version><ApplicationIcon>Assets/tamam.ico</ApplicationIcon>
+ </PropertyGroup>
+<ItemGroup><EmbeddedResource Include="Assets/tamam.png" /></ItemGroup>
+ <ItemGroup>
+  <Compile Update="Forms/ActivityForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/ActivityForm.Designer.cs"><DependentUpon>ActivityForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/DashboardForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/DashboardForm.Designer.cs"><DependentUpon>DashboardForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/LoginForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/LoginForm.Designer.cs"><DependentUpon>LoginForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/PasswordForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/PasswordForm.Designer.cs"><DependentUpon>PasswordForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/PreferencesForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/PreferencesForm.Designer.cs"><DependentUpon>PreferencesForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/ReportForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/ReportForm.Designer.cs"><DependentUpon>ReportForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/SecretForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/SecretForm.Designer.cs"><DependentUpon>SecretForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/SetupForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/SetupForm.Designer.cs"><DependentUpon>SetupForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/TicketDetailsForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/TicketDetailsForm.Designer.cs"><DependentUpon>TicketDetailsForm.cs</DependentUpon></Compile>
+  <Compile Update="Forms/TicketEditor.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/TicketEditor.Designer.cs"><DependentUpon>TicketEditor.cs</DependentUpon></Compile>
+  <Compile Update="Forms/UserEditor.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/UserEditor.Designer.cs"><DependentUpon>UserEditor.cs</DependentUpon></Compile>
+  <Compile Update="Forms/UsersForm.cs"><SubType>Form</SubType></Compile>
+  <Compile Update="Forms/UsersForm.Designer.cs"><DependentUpon>UsersForm.cs</DependentUpon></Compile>
+ </ItemGroup>
 </Project>
